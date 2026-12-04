@@ -109,8 +109,33 @@ const PHRASES: Phrase[] = [
   { id: "so10", label: "Quero assistir TV", speak: "Quero assistir TV", Icon: Tv, ...STONE, cat: "social" },
 ];
 
-const EMOJI_CHOICES = ["🧸","🍵","🕯️","🌿","🧶","☁️","🌙","🪴","🐾","📖","🛋️","🧡","⭐","🎧","🏠","💬"];
+// Emojis no padrão do WhatsApp: agrupados por categoria, como no seletor do WhatsApp
+const EMOJI_GROUPS: { label: string; emojis: string[] }[] = [
+  { label: "Carinhas e sentimentos", emojis: ["😀","😄","😊","🙂","🥰","😍","😘","😜","😎","🤗","😌","😅","🙃","🤔","🥹","😴","😢","😭","😡","🤒"] },
+  { label: "Gestos e pessoas", emojis: ["👋","🙏","👍","👎","👏","🙌","🤝","💪","✌️","🤞","🫶","👩","👨","🧑","👶","👵","👴","🧕","👮","👩‍⚕️"] },
+  { label: "Corações e símbolos", emojis: ["❤️","🧡","💛","💚","💙","💜","🤎","🤍","💔","⭐","🔥","✨","💡","✅","❌","⚠️","❓","❗","💬","🔔"] },
+  { label: "Comida e bebida", emojis: ["🍎","🍌","🍓","🍇","🍕","🍔","🍟","🌮","🍝","🍰","🧁","🍫","🍿","☕","🍵","🧃","🥛","🍺","🍷","🥤"] },
+  { label: "Animais e natureza", emojis: ["🐶","🐱","🐰","🦊","🐻","🐼","🐨","🦁","🐢","🦋","🐾","🌸","🌻","🌿","🍀","🌙","☀️","🌈","☁️","🌊"] },
+  { label: "Casa e objetos", emojis: ["🏠","🚗","✈️","📱","💻","🎧","📖","🛋️","🛏️","🚪","🔑","💊","🩹","🧸","🕯️","🪴","🧶","⏰","🔋","🛁"] },
+  { label: "Atividades e lazer", emojis: ["⚽","🏀","🎮","🎲","🎨","🎵","🎤","🚴","🏊","📚","✏️","🎬","🎁","🎈","🏖️","⛰️","🛒","💼","🎒","🔊"] },
+];
 const COLOR_CHOICES = ["#C08552","#A3B18A","#BC6C4A","#D9AE7E","#7D8C6F","#B08968","#8C7A6B","#DDB892"];
+
+// Cada cor escolhida ganha um fundo claro sólido e um tom escuro para detalhes:
+// assim o texto do botão fica legível no modo claro e no modo escuro.
+const COLOR_THEME: Record<string, { bg: string; fg: string }> = {
+  "#C08552": { bg: "#F3E2D3", fg: "#8A5A33" },
+  "#A3B18A": { bg: "#E4EAD6", fg: "#5C7040" },
+  "#BC6C4A": { bg: "#F6DEC4", fg: "#96622C" },
+  "#D9AE7E": { bg: "#F7E9DC", fg: "#8A6A24" },
+  "#7D8C6F": { bg: "#DCE4CB", fg: "#4F6142" },
+  "#B08968": { bg: "#EFE3D2", fg: "#77603F" },
+  "#8C7A6B": { bg: "#E9DFCF", fg: "#5F4B36" },
+  "#DDB892": { bg: "#F9EFDD", fg: "#8A6A24" },
+};
+function colorTheme(color: string): { bg: string; fg: string } {
+  return COLOR_THEME[color.toUpperCase()] ?? { bg: "#F7E9DC", fg: "#43302B" };
+}
 
 const ACCENT = "#BC6C4A";
 const ACCENT_SOFT = "#F7E9DC";
@@ -330,12 +355,12 @@ export function App() {
             )}
 
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
-              {customButtons.map(b => (
-                <div key={b.id} className="flex flex-col overflow-hidden rounded-[24px] border-2 border-black/5 shadow-sm" style={{ background: b.color + "2E" }}>
+              {customButtons.map(b => { const t = colorTheme(b.color); return (
+                <div key={b.id} className="flex flex-col overflow-hidden rounded-[24px] border-2 border-black/5 shadow-sm" style={{ background: t.bg }}>
                   <button type="button" onClick={() => handleCustomTap(b)} aria-label={b.label + (b.hasAudio ? " — com a tua gravação" : "")} className="btn-pop flex min-h-[104px] flex-1 flex-col items-center justify-center gap-1.5 px-2 py-3 text-center">
                     <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/55 text-[30px] shadow-inner" aria-hidden="true">{b.emoji}</span>
                     <span className="text-[15px] font-black leading-tight" style={{ color: INK }}>{b.label}</span>
-                    <span className="flex items-center gap-1 text-[11px] font-extrabold" style={{ color: b.color }}>{b.hasAudio ? <><Mic size={12} aria-hidden /> tua voz</> : <><Volume2 size={12} aria-hidden /> voz do aparelho</>}</span>
+                    <span className="flex items-center gap-1 text-[11px] font-extrabold" style={{ color: t.fg }}>{b.hasAudio ? <><Mic size={12} aria-hidden /> tua voz</> : <><Volume2 size={12} aria-hidden /> voz do aparelho</>}</span>
                   </button>
                   {editMode && (
                     <div className="flex flex-wrap gap-1 bg-white/80 p-2">
@@ -369,7 +394,7 @@ export function App() {
                     </div>
                   )}
                 </div>
-              ))}
+              ); })}
             </div>
 
             {/* Formulário criar / editar */}
@@ -380,11 +405,16 @@ export function App() {
                 <input id="label" aria-label="Frase do botão" {...FIELDS.addCustomButton.label} value={newLabel} onChange={e => setNewLabel(e.target.value)} placeholder="Ex.: Preciso ligar para minha mãe" className="mt-1 w-full rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-3 font-bold" />
                 {formError && <p role="alert" className="mt-2 text-sm font-bold text-red-700">{formError}</p>}
                 <p className="mt-3 text-sm font-extrabold">Ícone</p>
-                <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Escolher ícone">
-                  {EMOJI_CHOICES.map(em => (
-                    <button key={em} type="button" onClick={() => setNewEmoji(em)} aria-label={`Ícone ${em}`} aria-pressed={newEmoji === em} className={`h-11 w-11 rounded-full text-xl ${newEmoji === em ? "ring-2 ring-[#BC6C4A] ring-offset-1" : "bg-[var(--bg)]"}`} style={newEmoji === em ? { background: ACCENT_SOFT } : undefined}>{em}</button>
-                  ))}
-                </div>
+                {EMOJI_GROUPS.map(g => (
+                  <div key={g.label} className="mt-2.5">
+                    <p className="text-xs font-black uppercase tracking-wide text-[var(--dim)]">{g.label}</p>
+                    <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label={`Ícones: ${g.label}`}>
+                      {g.emojis.map(em => (
+                        <button key={em} type="button" onClick={() => setNewEmoji(em)} aria-label={`Ícone ${em}`} aria-pressed={newEmoji === em} className={`h-11 w-11 rounded-full text-xl ${newEmoji === em ? "ring-2 ring-[#BC6C4A] ring-offset-1" : "bg-[var(--bg)]"}`} style={newEmoji === em ? { background: ACCENT_SOFT } : undefined}>{em}</button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
                 <p className="mt-3 text-sm font-extrabold">Cor</p>
                 <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Escolher cor">
                   {COLOR_CHOICES.map(c => (

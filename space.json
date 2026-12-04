@@ -1,8 +1,8 @@
 {
-  "runtime": "typescript",
-  "platformVersion": 31,
   "entry": "client/dist/index.html",
-  "name": "Protótipo de Comunicação AAC",
-  "slug": "prototipo-de-comunicacao-aac",
-  "managedCronJobs": []
+  "managedCronJobs": [],
+  "name": "CAA",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "prototipo-de-comunicacao-aac"
 }
