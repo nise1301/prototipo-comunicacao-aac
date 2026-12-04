@@ -13,6 +13,11 @@ própria voz pelo microfone. Sem gravação, o app lê a frase em voz alta.
 Paleta cozy: creme, terracota, sálvia, manteiga e pedra, com modo escuro em
 marrom quente.
 
+> **Atenção: isto é apenas um protótipo.** A ideia é expandir o projeto para
+> que ele possa ser usado direto no navegador e com outros assistentes além
+> do Muse — sem depender do runtime do Muse. Essa expansão ainda está por
+> fazer.
+
 ## Origem
 
 Protótipo criado com a ajuda do Muse, assistente pessoal da Denise. O código
